@@ -7,5 +7,8 @@ Please fill the following form:
 Provide the Chain ID (Only 1 chain id per PR).
 - Chain_ID: 
 
+Optionally, if the first RPC listed for the chain on ChainList does not work, provide one of the other RPC URLs from its ChainList entry (URLs that are not listed there are rejected).
+- Chain_RPC: 
+
 Relevant information:
 Add any other relevant information like blockexplorer, any annotation...

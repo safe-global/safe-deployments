@@ -5,7 +5,7 @@ This repository is the canonical registry of Safe smart contract deployments acr
 ## Before you open a PR
 
 - **Contracts must already be deployed** on the target chain. If not, follow the deployment instructions in [safe-smart-account](https://github.com/safe-fndn/safe-smart-account) first.
-- **Your chain must be listed on [ChainList](https://chainlist.org/).** CI fetches the RPC from there automatically.
+- **Your chain must be listed on [ChainList](https://chainlist.org/).** CI uses the first RPC listed there. If it does not work, set `Chain_RPC` in the PR template to one of the other RPC URLs from your chain's ChainList entry.
 - **One chain ID, one Safe version, and one deployment type per PR.** PRs that touch multiple will fail the automated check.
 - **Commits must be signed.** Unsigned commits will be blocked at merge time. See [GitHub's guide on signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) if you haven't set this up.
 
