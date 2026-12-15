@@ -249,6 +249,7 @@
     "8192": "eip155",
     "8194": "eip155",
     "8217": ["eip155", "canonical"],
+    "8224": ["eip155", "canonical"],
     "8329": "canonical",
     "8333": "eip155",
     "8453": ["eip155", "canonical"],
