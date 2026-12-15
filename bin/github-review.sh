@@ -57,24 +57,10 @@ if [[ -z $chainid ]]; then
     exit 1
 fi
 
-# Fetch RPC from DefiLlama's chainlist
-if ! chainlist_response="$(curl -sfL 'https://chainlist.org/rpcs.json')"; then
-    echo "ERROR: Failed to fetch DeFiLlama ChainList" 1>&2
-    exit 1
-fi
+# Optional alternative RPC URL. The deployment verification checks that it is one of the chain's
+# RPCs on DefiLlama's ChainList, and uses the first one listed there if it is not specified.
+rpc="$(gh pr view $pr | sed -nE 's/^- Chain_RPC: *([^[:space:]]+).*$/\1/p' | head -n 1)"
 
-# Parse the chainlist response
-if ! chainlist=$(echo "$chainlist_response" | jq -e '.'); then
-    echo "ERROR: DefiLlama's ChainList returned invalid JSON" 1>&2
-    exit 1
-fi
-
-# Extract RPC for the specified chain ID using jq
-rpc="$(echo "$chainlist" | jq --arg C "$chainid" -r '.[] | select((.chainId | tostring) == $C) | .rpc[0].url')"
-if [[ -z $rpc ]]; then
-    echo "ERROR: Chain is not listed on DefiLlama's ChainList" 1>&2
-    exit 1
-fi
 version="$(gh pr diff $pr --name-only | sed -nE 's|^src/assets/v([0-9\.]*)/.*$|\1|p' | sort -u)"
 if [[ "$(echo "$version" | wc -w)" -ne 1 ]]; then
     echo "ERROR: Exactly one version must be added per PR" 1>&2
@@ -106,7 +92,7 @@ if [[ -z "$GITHUB_HEAD_REF" ]]; then
 fi
 
 echo "Verifying Deployment Asset"
-pnpm run review:verify-deployment --version "v$version" --chainId "$chainid" --rpc "$rpc" --verbose
+pnpm run review:verify-deployment --version "v$version" --chainId "$chainid" ${rpc:+--rpc "$rpc"} --verbose
 echo "Network addresses & Code hashes are correct"
 
 git restore --ignore-unmerged -- src/assets
