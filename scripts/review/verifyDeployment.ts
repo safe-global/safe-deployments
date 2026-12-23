@@ -6,11 +6,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { ethers } from 'ethers';
 
 import type { SingletonDeploymentJSON } from '../../src/types';
+import { ChainlistEntry, selectRpc } from './rpc';
 
 type Options = {
   version: string;
   chainId: string;
-  rpc: string;
+  rpc?: string;
   verbose: boolean;
 };
 
@@ -23,7 +24,7 @@ function parseOptions(): Options {
   } as const;
   const { values } = util.parseArgs({ options });
 
-  for (const option of ['version', 'chainId', 'rpc'] as const) {
+  for (const option of ['version', 'chainId'] as const) {
     if (values[option] === undefined) {
       throw new Error(`missing --${option} flag`);
     }
@@ -46,23 +47,20 @@ async function main() {
   debug('Parsed options:');
   debug(options);
 
-  // Verify chain exists in DefiLlama's chainlist
+  // Select the RPC from DefiLlama's chainlist; this also verifies that the chain is listed there
   const response = await fetch('https://chainlist.org/rpcs.json');
   if (!response.ok) {
     debug(`fetching chain list failed with HTTP status ${response.status}`);
     throw new Error(`Failed to fetch chainlist from DefiLlama`);
   }
-  const chainlist = (await response.json()) as Array<{ chainId: number; rpcs: string[] }>;
+  const chainlist = (await response.json()) as ChainlistEntry[];
   if (!Array.isArray(chainlist)) {
     throw new Error('Invalid response format from DefiLlama chainlist');
   }
-  const chainExists = chainlist.some((chain) => `${chain.chainId}` === options.chainId);
-  if (!chainExists) {
-    throw new Error(`Chain ${options.chainId} is not registered on DefiLlama's ChainList`);
-  }
-  debug(`chain ${options.chainId} exists on DefiLlama's ChainList`);
+  const rpc = selectRpc(chainlist, options.chainId, options.rpc);
+  debug(`using RPC ${rpc} from DefiLlama's ChainList for chain ${options.chainId}`);
 
-  const provider = new ethers.JsonRpcProvider(options.rpc);
+  const provider = new ethers.JsonRpcProvider(rpc);
   const { chainId } = await provider.getNetwork();
   debug(`RPC reported chain ${chainId}`);
   if (`${chainId}` !== options.chainId) {
